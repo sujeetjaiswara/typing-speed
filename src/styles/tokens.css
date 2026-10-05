@@ -1,0 +1,93 @@
+/* Design tokens (Design System §7–15). Tailwind consumes these via @theme. */
+@theme {
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
+
+  --color-success-50: #f0fdf4;
+  --color-success-500: #22c55e;
+  --color-success-700: #15803d;
+  --color-warning-50: #fffbeb;
+  --color-warning-500: #f59e0b;
+  --color-warning-700: #b45309;
+  --color-error-50: #fef2f2;
+  --color-error-500: #ef4444;
+  --color-error-700: #b91c1c;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --spacing-page: 24px;
+
+  --shadow-1: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+  --shadow-2: 0 4px 12px rgb(15 23 42 / 0.1);
+
+  --duration-fast: 100ms;
+  --duration-base: 200ms;
+  --duration-slow: 300ms;
+}
+
+/* Semantic, theme-aware tokens. Light is default; `.dark` on <html> switches. */
+:root {
+  --ts-bg: #f8fafc;
+  --ts-surface: #ffffff;
+  --ts-surface-raised: #f1f5f9;
+  --ts-border: #e2e8f0;
+  --ts-text: #0f172a;
+  --ts-text-secondary: #475569;
+  --ts-text-muted: #64748b;
+  --ts-accent: #2563eb;
+  --ts-accent-tint: #dbeafe;
+  --ts-correct: #0f172a;
+  --ts-error: #b91c1c;
+  --ts-error-tint: #fee2e2;
+  --ts-warning: #b45309;
+  --ts-success: #15803d;
+}
+
+.dark {
+  --ts-bg: #0f172a;
+  --ts-surface: #111827;
+  --ts-surface-raised: #1e293b;
+  --ts-border: #334155;
+  --ts-text: #f8fafc;
+  --ts-text-secondary: #cbd5e1;
+  --ts-text-muted: #94a3b8;
+  --ts-accent: #60a5fa;
+  --ts-accent-tint: #1e3a8a;
+  --ts-correct: #f8fafc;
+  --ts-error: #fca5a5;
+  --ts-error-tint: #450a0a;
+  --ts-warning: #fbbf24;
+  --ts-success: #4ade80;
+}
+
+@theme inline {
+  --color-bg: var(--ts-bg);
+  --color-surface: var(--ts-surface);
+  --color-surface-raised: var(--ts-surface-raised);
+  --color-border: var(--ts-border);
+  --color-fg: var(--ts-text);
+  --color-fg-secondary: var(--ts-text-secondary);
+  --color-fg-muted: var(--ts-text-muted);
+  --color-accent: var(--ts-accent);
+  --color-accent-tint: var(--ts-accent-tint);
+  --color-correct: var(--ts-correct);
+  --color-wrong: var(--ts-error);
+  --color-wrong-tint: var(--ts-error-tint);
+  --color-caution: var(--ts-warning);
+  --color-ok: var(--ts-success);
+}

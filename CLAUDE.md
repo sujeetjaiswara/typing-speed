@@ -12,7 +12,7 @@ TypingSpeed is a typing-speed test/practice web app (Angular 22). Product and UI
 Known spec conflicts — resolve them this way:
 - PRD §28 recommends Svelte/SvelteKit. Ignore it; the app is Angular.
 - Design System examples show `standalone: true` and Reactive Forms. Follow the rules below instead (no `standalone`, prefer Signal Forms).
-- Design System wants the `ts-` selector prefix, but `angular.json` still has `prefix: "app"`. Use `ts-` for new components.
+- Design System wants the `ts-` selector prefix (`angular.json` uses `prefix: "ts"`).
 
 ## Commands
 
@@ -20,9 +20,9 @@ No lint script or ESLint config exists yet. The `angular-cli` MCP server (`.mcp.
 
 ## Architecture (target, per Design System)
 
-- **Styling split:** Angular Material (M3, `src/material-theme.scss`, azure/blue palettes, Roboto) handles behavior and accessibility: dialogs, menus, form fields, snackbar, tabs, progress. Tailwind v4 (`src/styles.css` via `@tailwindcss/postcss`) handles layout, spacing, color, and typography. Don't rebuild Material components. Tailwind should consume centralized tokens (`@theme`) rather than one-off values. Fonts and Material Symbols load from Google Fonts in `src/index.html`.
-- **State:** component signals hold ephemeral UI state (focus, modal open). Shared/domain state goes in NgRx Signal Stores (`TypingTestStore`, `SettingsStore`, `ProgressStore`, `UserStore`, etc.; see the ownership table in Design System §4). `@ngrx/signals` is not installed yet.
-- **Typing engine:** keep it isolated from the UI as a pure, testable unit (`start/reset/processKey/calculateWpm/calculateAccuracy/calculateConsistency/finish`) that runs entirely client-side. Only the final `TestResult` is persisted; don't collect raw keystroke data. WPM = (correct chars / 5) / minutes; accuracy = correct / total typed × 100.
+- **Styling split:** Angular Material (M3, `src/material-theme.scss`, azure/blue palettes, Inter) handles behavior and accessibility: dialogs, menus, form fields, snackbar, tabs, progress. Tailwind v4 (`src/styles.css` via `@tailwindcss/postcss`) handles layout, spacing, color, and typography. Don't rebuild Material components. Tailwind consumes tokens from `src/styles/tokens.css`: raw palette in `@theme`, theme-aware semantic colors (`bg-surface`, `text-fg-muted`, `text-wrong`, …) backed by `--ts-*` vars that `.dark` on `<html>` overrides. Use semantic colors, not raw palette, so dark mode works. Fonts and Material Symbols load from Google Fonts in `src/index.html`; `mat-icon` defaults to the Material Symbols font set (set in `app.config.ts`).
+- **State:** component signals hold ephemeral UI state (focus, modal open). Shared/domain state goes in NgRx Signal Stores in `src/app/store/` (`TypingTestStore`, `SettingsStore`, `ProgressStore`; see the ownership table in Design System §4). Persistence is localStorage via `core/storage/storage.service.ts`; time comes from `core/clock.ts` so tests can fake it.
+- **Typing engine:** `src/app/core/typing-engine/` is a pure, Angular-free reducer (`createEngine/applyInput/recordSample/summarize`, metrics in `metrics.ts`). Callers pass `now` in; keep it free of clocks and DOM. It runs entirely client-side. Only the final `TestResult` is persisted; don't collect raw keystroke data. WPM = (correct chars / 5) / minutes; accuracy = correct / total typed × 100.
 - **Folders:** `src/app/core/` (auth, http, guards, services), `src/app/shared/ui/` (reusable `ts-*` components such as keyboard and stat-card), `src/app/features/<feature>/` (lazy-loaded routes: home, typing-test, practice, lessons, progress, leaderboard, profile, settings), `src/app/store/`.
 - MVP (PRD §4) excludes social features. Phase 1 is the core typing engine, test screen, and results.
 

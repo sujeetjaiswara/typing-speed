@@ -9,6 +9,11 @@ export class Clock {
     return this.window?.performance.now() ?? 0;
   }
 
+  /** Wall-clock time in epoch milliseconds, for calendar logic such as "today". */
+  epochMs(): number {
+    return Date.now();
+  }
+
   isoTimestamp(): string {
     return new Date().toISOString();
   }

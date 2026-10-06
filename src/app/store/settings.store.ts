@@ -38,10 +38,18 @@ export const SettingsStore = signalStore(
     setDefaultDuration(defaultDuration: TestDuration): void {
       patchState(store, { defaultDuration });
     },
+    setReduceMotion(reduceMotion: boolean): void {
+      patchState(store, { reduceMotion });
+    },
+    /** Restores every setting; pass a snapshot to undo a reset. */
+    replaceAll(settings: UserSettings): void {
+      patchState(store, settings);
+    },
   })),
   withHooks({
     onInit(store) {
       effect(() => store._root.classList.toggle('dark', store.isDark()));
+      effect(() => store._root.classList.toggle('reduce-motion', store.reduceMotion()));
       effect(() => store._storage.write(SETTINGS_STORAGE_KEY, getState(store)));
     },
   }),
@@ -58,6 +66,7 @@ function loadSettings(storage: StorageService): UserSettings {
       defaultDuration: isTestDuration(saved?.defaultDuration)
         ? saved.defaultDuration
         : DEFAULT_SETTINGS.defaultDuration,
+      reduceMotion: booleanOr(saved?.reduceMotion, DEFAULT_SETTINGS.reduceMotion),
     };
   } catch {
     return DEFAULT_SETTINGS;

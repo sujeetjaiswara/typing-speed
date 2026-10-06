@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -20,6 +20,7 @@ interface NavItem {
 })
 export class App {
   protected readonly settings = inject(SettingsStore);
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
 
   protected readonly nav: readonly NavItem[] = [
     { path: '/', label: 'Home', icon: 'home', exact: true },
@@ -27,4 +28,10 @@ export class App {
     { path: '/history', label: 'History', icon: 'history', exact: false },
     { path: '/settings', label: 'Settings', icon: 'settings', exact: false },
   ];
+
+  /** `<base href="/">` resolves a bare `#main` to the home page, so move focus in place instead. */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
 }

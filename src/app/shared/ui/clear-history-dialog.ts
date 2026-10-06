@@ -10,7 +10,7 @@ import { MatDialogActions, MatDialogClose, MatDialogContent, MatDialogTitle } fr
     <mat-dialog-content>All saved results on this device will be deleted. This can't be undone.</mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" [mat-dialog-close]="false" cdkFocusInitial>Cancel</button>
-      <button mat-flat-button type="button" [mat-dialog-close]="true">Clear history</button>
+      <button mat-flat-button class="ts-danger" type="button" [mat-dialog-close]="true">Clear history</button>
     </mat-dialog-actions>
   `,
 })

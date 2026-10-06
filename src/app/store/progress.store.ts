@@ -1,7 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withProps, withState } from '@ngrx/signals';
 import { StorageService } from '../core/storage/storage.service';
-import { TestResult } from '../models/test-result';
+import { isValidResult, TestResult } from '../models/test-result';
 import { LoadStatus } from '../models/typing';
 
 export const HISTORY_STORAGE_KEY = 'ts.history';
@@ -19,10 +19,19 @@ export const ProgressStore = signalStore(
   withProps(() => ({ _storage: inject(StorageService) })),
   withComputed(({ results }) => ({
     latest: computed(() => results()[0] ?? null),
-    bestWpm: computed(() => results().reduce((best, r) => Math.max(best, r.wpm), 0)),
-    averageWpm: computed(() => {
-      const list = results();
-      return list.length === 0 ? 0 : list.reduce((sum, r) => sum + r.wpm, 0) / list.length;
+    /** Runs that count toward stats; abandoned or key-mashed runs are excluded. */
+    validResults: computed(() => results().filter(isValidResult)),
+  })),
+  withComputed(({ validResults }) => ({
+    bestWpm: computed(() => validResults().reduce((best, r) => Math.max(best, r.wpm), 0)),
+    averageWpm: computed(() => average(validResults().map((r) => r.wpm))),
+    averageAccuracy: computed(() => average(validResults().map((r) => r.accuracy))),
+    /** The first run to reach the current best; a later tie isn't a new record. */
+    personalBestId: computed(() => {
+      let best: TestResult | null = null;
+      // Newest first, so walk oldest to newest.
+      for (const r of [...validResults()].reverse()) if (!best || r.wpm > best.wpm) best = r;
+      return best?.id ?? null;
     }),
   })),
   withMethods((store) => ({
@@ -41,6 +50,29 @@ export const ProgressStore = signalStore(
       patchState(store, { results, status: 'ready' });
       store._storage.write(HISTORY_STORAGE_KEY, results);
     },
+    remove(id: string): void {
+      const results = store.results().filter((r) => r.id !== id);
+      patchState(store, { results });
+      store._storage.write(HISTORY_STORAGE_KEY, results);
+    },
+    /** Puts a removed result back in its chronological place (undo). */
+    restore(result: TestResult): void {
+      if (store.results().some((r) => r.id === result.id)) return;
+      const results = [...store.results(), result].sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+      patchState(store, { results });
+      store._storage.write(HISTORY_STORAGE_KEY, results);
+    },
+    /** Merges results from a backup, skipping ones already present. Returns how many were added. */
+    importResults(incoming: readonly TestResult[]): number {
+      const known = new Set(store.results().map((r) => r.id));
+      const added = incoming.filter((r) => !known.has(r.id) && known.add(r.id));
+      const results = [...store.results(), ...added]
+        .sort((a, b) => b.completedAt.localeCompare(a.completedAt))
+        .slice(0, MAX_RESULTS);
+      patchState(store, { results, status: 'ready' });
+      store._storage.write(HISTORY_STORAGE_KEY, results);
+      return added.length;
+    },
     clear(): void {
       patchState(store, { results: [], status: 'ready' });
       store._storage.remove(HISTORY_STORAGE_KEY);
@@ -51,3 +83,7 @@ export const ProgressStore = signalStore(
   })),
   withHooks({ onInit: (store) => store.load() }),
 );
+
+function average(values: readonly number[]): number {
+  return values.length === 0 ? 0 : values.reduce((sum, v) => sum + v, 0) / values.length;
+}

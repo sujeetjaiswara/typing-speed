@@ -10,6 +10,8 @@ export interface UserSettings {
   /** Live accuracy and error count while a test runs (PRD "Show errors"). */
   readonly showLiveErrors: boolean;
   readonly defaultDuration: TestDuration;
+  /** Turns off animations even when the OS doesn't ask for it (the OS setting always applies). */
+  readonly reduceMotion: boolean;
 }
 
 export const DEFAULT_SETTINGS: UserSettings = {
@@ -18,4 +20,5 @@ export const DEFAULT_SETTINGS: UserSettings = {
   showLiveWpm: true,
   showLiveErrors: true,
   defaultDuration: 30,
+  reduceMotion: false,
 };

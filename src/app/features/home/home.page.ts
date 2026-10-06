@@ -8,7 +8,9 @@ import { DurationPicker } from '../../shared/ui/duration-picker';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { ErrorState } from '../../shared/ui/error-state';
 import { Loading } from '../../shared/ui/loading';
-import { StatCard, StatTone } from '../../shared/ui/stat-card';
+import { isEnterOwnedByTarget } from '../../shared/keyboard';
+import { accuracyHint, bestHint, speedHint } from '../../shared/result-insights';
+import { StatCard } from '../../shared/ui/stat-card';
 import { RecentTests } from './recent-tests';
 import { WpmTrend } from './wpm-trend';
 import { ProgressStore } from '../../store/progress.store';
@@ -116,8 +118,7 @@ export class HomePage {
 
   /** Enter anywhere on the page starts a test, unless a control has focus and owns the key. */
   protected startFromKeyboard(event: Event): void {
-    const target = event.target instanceof Element ? event.target : null;
-    if (event.defaultPrevented || target?.closest('a, button, input, textarea, select, [role="button"], [contenteditable]')) return;
+    if (isEnterOwnedByTarget(event)) return;
     event.preventDefault();
     this.start();
   }
@@ -125,29 +126,4 @@ export class HomePage {
   protected start(): void {
     void this.router.navigate(['/test'], { queryParams: { d: this.duration() } });
   }
-}
-
-interface Hint {
-  readonly text: string;
-  readonly tone: StatTone;
-}
-
-function speedHint(wpm: number, average: number, hasPrevious: boolean): Hint {
-  if (!hasPrevious) return { text: 'First test', tone: 'neutral' };
-  const delta = wpm - average;
-  if (delta > 0) return { text: `▲ ${delta} above your avg`, tone: 'positive' };
-  if (delta < 0) return { text: `▼ ${-delta} below your avg`, tone: 'negative' };
-  return { text: 'Right at your avg', tone: 'neutral' };
-}
-
-function accuracyHint(accuracy: number): Hint {
-  if (accuracy >= 95) return { text: 'Great accuracy', tone: 'positive' };
-  if (accuracy >= 90) return { text: 'Good, aim for 95%+', tone: 'neutral' };
-  return { text: 'Slow down to cut errors', tone: 'negative' };
-}
-
-function bestHint(wpm: number, best: number, hasPrevious: boolean): Hint {
-  if (hasPrevious && wpm >= best) return { text: 'New personal best!', tone: 'positive' };
-  if (!hasPrevious) return { text: 'Personal best', tone: 'neutral' };
-  return { text: `Last test was ${best - wpm} WPM short`, tone: 'neutral' };
 }

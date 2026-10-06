@@ -24,6 +24,27 @@ html {
     )
   );
 
+  // Match table chrome to the app's semantic tokens: light dividers, muted small-caps header.
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      row-item-outline-color: var(--ts-border),
+      row-item-label-text-color: var(--ts-text),
+      header-headline-color: var(--ts-text-muted),
+      header-headline-size: 0.75rem,
+      header-headline-weight: 600,
+      header-headline-tracking: 0.05em,
+      header-container-height: 44px,
+      row-item-container-height: 60px,
+    )
+  );
+  // The paginator sits on the same surface as the table.
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+    )
+  );
+
   &.dark {
     color-scheme: dark;
   }
@@ -36,4 +57,26 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   margin: 0;
   min-height: 100%;
+}
+
+// Shorter segmented controls for dense rows (e.g. Settings), still well above the 24px target minimum.
+.ts-compact-toggle {
+  @include mat.button-toggle-overrides(
+    (
+      height: 40px,
+    )
+  );
+}
+
+// Destructive actions. Add to a mat-button or mat-flat-button.
+.ts-danger {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--mat-sys-error),
+      text-state-layer-color: var(--mat-sys-error),
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+      filled-state-layer-color: var(--mat-sys-on-error),
+    )
+  );
 }

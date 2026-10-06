@@ -36,6 +36,10 @@ interface ThemeOption {
           <ts-duration-picker label="Default duration" [formField]="settingsForm.defaultDuration" />
         </div>
         <mat-slide-toggle [formField]="settingsForm.showKeyboard">Show on-screen keyboard</mat-slide-toggle>
+        <mat-slide-toggle [formField]="settingsForm.showLiveWpm">Show live WPM during a test</mat-slide-toggle>
+        <mat-slide-toggle [formField]="settingsForm.showLiveErrors">
+          Show live accuracy and errors during a test
+        </mat-slide-toggle>
       </section>
     </div>
   `,
@@ -53,6 +57,8 @@ export class SettingsPage {
   private readonly model = linkedSignal<UserSettings>(() => ({
     theme: this.store.theme(),
     showKeyboard: this.store.showKeyboard(),
+    showLiveWpm: this.store.showLiveWpm(),
+    showLiveErrors: this.store.showLiveErrors(),
     defaultDuration: this.store.defaultDuration(),
   }));
 
@@ -60,9 +66,11 @@ export class SettingsPage {
 
   constructor() {
     effect(() => {
-      const { theme, showKeyboard, defaultDuration } = this.model();
+      const { theme, showKeyboard, showLiveWpm, showLiveErrors, defaultDuration } = this.model();
       this.store.setTheme(theme);
       this.store.setShowKeyboard(showKeyboard);
+      this.store.setShowLiveWpm(showLiveWpm);
+      this.store.setShowLiveErrors(showLiveErrors);
       this.store.setDefaultDuration(defaultDuration);
     });
   }

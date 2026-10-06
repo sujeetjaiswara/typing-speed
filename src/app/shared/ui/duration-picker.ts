@@ -11,7 +11,6 @@ import { TEST_DURATIONS, TestDuration } from '../../models/test-config';
       hideSingleSelectionIndicator
       [attr.aria-label]="label()"
       [value]="value()"
-      [disabled]="disabled()"
       (change)="value.set($event.value)"
     >
       @for (duration of durations; track duration) {
@@ -24,7 +23,6 @@ import { TEST_DURATIONS, TestDuration } from '../../models/test-config';
 })
 export class DurationPicker {
   readonly value = model.required<TestDuration>();
-  readonly disabled = input(false);
   readonly label = input('Test duration');
   protected readonly durations = TEST_DURATIONS;
 }

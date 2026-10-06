@@ -12,10 +12,17 @@ import { CharState, RenderedWord, TestStatus } from '../../models/typing';
 
 const CHAR_CLASSES: Record<CharState, string> = {
   untyped: 'text-fg-muted',
-  current: 'rounded-xs bg-accent-tint text-fg shadow-[inset_0_-2px_0_var(--ts-accent)]',
+  // Solid bar before the character, so the caret is findable at a glance.
+  current:
+    'relative text-fg before:absolute before:top-[0.2em] before:bottom-[0.2em] before:left-0 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-accent',
   correct: 'text-correct',
-  incorrect: 'rounded-xs bg-wrong-tint text-wrong',
+  // Underline rather than a fill: adjacent mistakes stay distinct, wrong spaces stay visible,
+  // and the error doesn't rely on color alone (WCAG 1.4.1).
+  incorrect: 'text-wrong underline decoration-wrong decoration-2 underline-offset-[0.25em]',
 };
+
+/** Blink only while waiting for the first keystroke; a still caret is easier to track mid-test. */
+const IDLE_CARET = 'before:animate-caret-blink';
 
 /**
  * Keeping one character in the hidden textarea means mobile keyboards still
@@ -122,7 +129,9 @@ export class TypingText {
   }
 
   protected charClass(state: CharState): string {
-    return CHAR_CLASSES[state];
+    return state === 'current' && this.status() === 'idle'
+      ? `${CHAR_CLASSES.current} ${IDLE_CARET}`
+      : CHAR_CLASSES[state];
   }
 
   protected onFocus(): void {

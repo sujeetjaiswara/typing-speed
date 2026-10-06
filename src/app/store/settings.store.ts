@@ -29,6 +29,12 @@ export const SettingsStore = signalStore(
     setShowKeyboard(showKeyboard: boolean): void {
       patchState(store, { showKeyboard });
     },
+    setShowLiveWpm(showLiveWpm: boolean): void {
+      patchState(store, { showLiveWpm });
+    },
+    setShowLiveErrors(showLiveErrors: boolean): void {
+      patchState(store, { showLiveErrors });
+    },
     setDefaultDuration(defaultDuration: TestDuration): void {
       patchState(store, { defaultDuration });
     },
@@ -46,8 +52,9 @@ function loadSettings(storage: StorageService): UserSettings {
     const saved = storage.read<Partial<UserSettings>>(SETTINGS_STORAGE_KEY);
     return {
       theme: THEMES.includes(saved?.theme as ThemePreference) ? saved!.theme! : DEFAULT_SETTINGS.theme,
-      showKeyboard:
-        typeof saved?.showKeyboard === 'boolean' ? saved.showKeyboard : DEFAULT_SETTINGS.showKeyboard,
+      showKeyboard: booleanOr(saved?.showKeyboard, DEFAULT_SETTINGS.showKeyboard),
+      showLiveWpm: booleanOr(saved?.showLiveWpm, DEFAULT_SETTINGS.showLiveWpm),
+      showLiveErrors: booleanOr(saved?.showLiveErrors, DEFAULT_SETTINGS.showLiveErrors),
       defaultDuration: isTestDuration(saved?.defaultDuration)
         ? saved.defaultDuration
         : DEFAULT_SETTINGS.defaultDuration,
@@ -55,6 +62,10 @@ function loadSettings(storage: StorageService): UserSettings {
   } catch {
     return DEFAULT_SETTINGS;
   }
+}
+
+function booleanOr(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
 }
 
 function systemPrefersDark(): Signal<boolean> {

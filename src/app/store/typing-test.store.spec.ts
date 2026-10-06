@@ -54,6 +54,12 @@ describe('TypingTestStore', () => {
     expect(store.isWarning()).toBe(true);
   });
 
+  it('records deletions as a backspace keystroke for the on-screen keyboard', () => {
+    store.input({ type: 'insert', text: 'thx' });
+    store.input({ type: 'deleteChar' });
+    expect(store.lastKeystroke()).toMatchObject({ key: 'backspace', correct: true, seq: 2 });
+  });
+
   it('extends the text when the typist nears the end', () => {
     store.input({ type: 'insert', text: 't' });
     expect(store.engine().target).toBe('the quick brown fox jumps over');

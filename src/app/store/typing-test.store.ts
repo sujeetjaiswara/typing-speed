@@ -174,14 +174,15 @@ export const TypingTestStore = signalStore(
         if (engine.target.length - engine.typed.length < EXTEND_THRESHOLD) {
           engine = extendTarget(engine, store._text.generateSync(EXTEND_WORDS, store.config().difficulty));
         }
+        const seq = (store.lastKeystroke()?.seq ?? 0) + 1;
         const lastKeystroke =
           input.type === 'insert'
             ? {
                 key: input.text.at(-1) ?? '',
                 correct: engine.typed.at(-1) === engine.target[engine.typed.length - 1],
-                seq: (store.lastKeystroke()?.seq ?? 0) + 1,
+                seq,
               }
-            : store.lastKeystroke();
+            : { key: 'backspace', correct: true, seq };
 
         patchState(store, { engine, now, lastKeystroke });
         if (store.status() === 'idle' && engine.startedAt !== null) {

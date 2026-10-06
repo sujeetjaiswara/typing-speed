@@ -47,23 +47,30 @@ import { TypingText } from './typing-text';
   ],
   template: `
     <div class="mx-auto flex max-w-250 flex-col gap-6">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="text-2xl font-bold sm:text-3xl">Typing test</h1>
-        <ts-duration-picker
-          [value]="store.config().duration"
-          (valueChange)="changeDuration($event)"
-          [disabled]="store.status() === 'running'"
-        />
-      </div>
+      <!-- Returning typists know where they are; the heading stays for assistive tech. -->
+      <h1 class="sr-only">Typing test</h1>
 
-      <ts-typing-metrics
-        [wpm]="store.wpm()"
-        [accuracy]="store.accuracy()"
-        [errors]="store.errors()"
-        [seconds]="store.remainingSeconds()"
-        [warning]="store.isWarning() && store.status() === 'running'"
-        [critical]="store.isCritical() && store.status() === 'running'"
-      />
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <ts-typing-metrics
+          [wpm]="store.wpm()"
+          [accuracy]="store.accuracy()"
+          [errors]="store.errors()"
+          [seconds]="store.remainingSeconds()"
+          [warning]="store.isWarning()"
+          [critical]="store.isCritical()"
+          [running]="store.status() === 'running'"
+          [showWpm]="settings.showLiveWpm()"
+          [showErrors]="settings.showLiveErrors()"
+        />
+        @if (store.status() === 'running') {
+          <!-- A disabled toggle group greys out the selection; a static chip reads cleaner. -->
+          <span class="flex h-12 items-center rounded-full border border-border px-5 text-sm font-medium text-fg-secondary tabular-nums">
+            {{ store.config().duration }}s test
+          </span>
+        } @else {
+          <ts-duration-picker [value]="store.config().duration" (valueChange)="changeDuration($event)" />
+        }
+      </div>
 
       @switch (store.loadStatus()) {
         @case ('loading') {
@@ -89,22 +96,22 @@ import { TypingText } from './typing-text';
         }
       }
 
-      <div class="flex flex-wrap items-center justify-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <button mat-stroked-button type="button" (click)="restart()">
           <mat-icon aria-hidden="true">restart_alt</mat-icon>
           Restart
           <kbd class="ml-1 rounded-xs border border-border px-1 font-sans text-xs text-fg-secondary">Esc</kbd>
         </button>
         @if (store.status() === 'running') {
-          <button mat-button type="button" (click)="confirmEnd()">
-            <mat-icon aria-hidden="true">stop_circle</mat-icon>
+          <button mat-stroked-button type="button" (click)="confirmEnd()">
+            <mat-icon aria-hidden="true">stop</mat-icon>
             End test
           </button>
         }
         <button
           mat-icon-button
           type="button"
-          class="hidden! md:inline-flex!"
+          class="ml-auto hidden! md:inline-flex!"
           [attr.aria-label]="settings.showKeyboard() ? 'Hide on-screen keyboard' : 'Show on-screen keyboard'"
           [attr.aria-pressed]="settings.showKeyboard()"
           [matTooltip]="settings.showKeyboard() ? 'Hide keyboard' : 'Show keyboard'"

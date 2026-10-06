@@ -6,13 +6,17 @@ interface KeyDef {
   readonly id: string;
   readonly label: string;
   readonly width?: number;
+  /** Tactile marker on the index-finger home keys (F, J). */
+  readonly bump?: boolean;
 }
 
-const char = (c: string): KeyDef => ({ id: c, label: c });
+const char = (c: string): KeyDef => ({ id: c, label: c, bump: c === 'f' || c === 'j' });
 
+// Each row sums to 14.6 units. Keys absorb the gaps they span (see Key), so rows with
+// different key counts still come out the same width and stagger like a real board.
 const ROWS: readonly (readonly KeyDef[])[] = [
-  [...'`1234567890-='].map(char),
-  [{ id: 'tab', label: 'tab', width: 1.5 }, ...[...'qwertyuiop[]\\'].map(char)],
+  [...[...'`1234567890-='].map(char), { id: 'backspace', label: '⌫', width: 1.6 }],
+  [{ id: 'tab', label: 'tab', width: 1.6 }, ...[...'qwertyuiop[]\\'].map(char)],
   [{ id: 'caps', label: 'caps', width: 1.8 }, ...[...`asdfghjkl;'`].map(char), { id: 'enter', label: 'enter', width: 1.8 }],
   [{ id: 'shift', label: 'shift', width: 2.3 }, ...[...'zxcvbnm,./'].map(char), { id: 'shift-r', label: 'shift', width: 2.3 }],
   [{ id: ' ', label: 'space', width: 6 }],
@@ -41,16 +45,16 @@ function needsShift(c: string): boolean {
   imports: [Key],
   template: `
     @for (row of rows; track $index) {
-      <div class="flex gap-1 sm:gap-1.5">
+      <div class="flex gap-(--key-gap)">
         @for (key of row; track key.id) {
-          <ts-key [label]="key.label" [width]="key.width ?? 1" [state]="stateFor(key.id)" />
+          <ts-key [label]="key.label" [width]="key.width ?? 1" [bump]="key.bump ?? false" [state]="stateFor(key.id)" />
         }
       </div>
     }
   `,
   host: {
     'aria-hidden': 'true',
-    class: 'flex w-full max-w-3xl flex-col gap-1 rounded-xl border border-border bg-surface-raised p-2 sm:gap-1.5 sm:p-3',
+    class: 'flex w-full max-w-3xl flex-col gap-(--key-gap) rounded-xl border border-border bg-surface-raised p-2 [--key-gap:--spacing(1)] sm:p-3 sm:[--key-gap:--spacing(1.5)]',
   },
 })
 export class Keyboard {

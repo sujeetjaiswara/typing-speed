@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -13,7 +14,7 @@ interface NavItem {
 
 @Component({
   selector: 'ts-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatIconButton],
+  imports: [NgOptimizedImage, RouterOutlet, RouterLink, RouterLinkActive, MatIcon, MatIconButton],
   templateUrl: './app.html',
   host: { class: 'flex min-h-dvh flex-col bg-bg text-fg' },
 })

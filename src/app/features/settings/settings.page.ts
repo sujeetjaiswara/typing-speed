@@ -19,7 +19,7 @@ interface ThemeOption {
       <h1 class="text-2xl font-bold sm:text-3xl">Settings</h1>
       <p class="-mt-4 text-fg-secondary">Changes save automatically on this device.</p>
 
-      <section aria-labelledby="appearance-title" class="rounded-xl border border-border bg-surface p-6 shadow-1">
+      <section aria-labelledby="appearance-title" class="rounded-xl border border-border bg-surface p-6">
         <h2 id="appearance-title" class="text-lg font-semibold">Appearance</h2>
         <span id="theme-label" class="mt-4 block text-sm font-medium text-fg-secondary">Theme</span>
         <mat-radio-group class="mt-2 flex flex-wrap gap-x-6 gap-y-2" aria-labelledby="theme-label" [formField]="settingsForm.theme">
@@ -29,7 +29,7 @@ interface ThemeOption {
         </mat-radio-group>
       </section>
 
-      <section aria-labelledby="test-title" class="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 shadow-1">
+      <section aria-labelledby="test-title" class="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6">
         <h2 id="test-title" class="text-lg font-semibold">Test preferences</h2>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <span id="duration-label" class="text-sm font-medium text-fg-secondary">Default duration</span>

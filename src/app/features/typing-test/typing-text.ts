@@ -78,7 +78,7 @@ const SENTINEL = ' ';
   `,
   host: {
     class:
-      'relative block cursor-text rounded-xl border bg-surface p-5 shadow-1 transition-colors sm:p-8',
+      'relative block cursor-text rounded-xl border bg-surface p-5 transition-colors sm:p-8',
     '[class.border-accent]': 'focused()',
     '[class.border-border]': '!focused()',
     '(click)': 'focus()',

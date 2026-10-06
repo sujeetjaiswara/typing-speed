@@ -67,7 +67,7 @@ import { TypingText } from './typing-text';
 
       @switch (store.loadStatus()) {
         @case ('loading') {
-          <div class="rounded-xl border border-border bg-surface p-5 shadow-1 sm:p-8">
+          <div class="rounded-xl border border-border bg-surface p-5 sm:p-8">
             <ts-loading label="Loading text…" />
           </div>
         }

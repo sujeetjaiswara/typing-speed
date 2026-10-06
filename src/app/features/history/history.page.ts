@@ -16,7 +16,7 @@ import { ClearHistoryDialog } from './clear-history-dialog';
   selector: 'ts-history-page',
   imports: [DatePipe, DecimalPipe, EmptyState, ErrorState, Loading, MatAnchor, MatButton, MatIcon, MatTableModule, RouterLink, StatCard],
   template: `
-    <div class="mx-auto flex max-w-300 flex-col gap-6">
+    <div class="flex flex-col gap-6">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="text-2xl font-bold sm:text-3xl">History</h1>
         @if (progress.results().length > 0) {
@@ -46,7 +46,7 @@ import { ClearHistoryDialog } from './clear-history-dialog';
               <ts-stat-card label="Tests taken" [value]="progress.results().length" />
             </div>
 
-            <div class="overflow-x-auto rounded-xl border border-border bg-surface shadow-1">
+            <div class="overflow-x-auto rounded-xl border border-border bg-surface">
               <table mat-table [dataSource]="progress.results()" class="min-w-[560px] bg-transparent!">
                 <caption class="sr-only">Completed tests, newest first</caption>
                 <ng-container matColumnDef="date">

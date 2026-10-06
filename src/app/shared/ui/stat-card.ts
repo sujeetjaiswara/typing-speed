@@ -1,5 +1,7 @@
 import { Component, input } from '@angular/core';
 
+export type StatTone = 'neutral' | 'positive' | 'negative';
+
 /** Compact metric display: label above a large value with an optional unit. */
 @Component({
   selector: 'ts-stat-card',
@@ -16,11 +18,17 @@ import { Component, input } from '@angular/core';
       }
     </span>
     @if (hint()) {
-      <span class="mt-1 block text-xs text-fg-muted">{{ hint() }}</span>
+      <span
+        class="mt-1 block text-xs font-medium"
+        [class.text-fg-muted]="hintTone() === 'neutral'"
+        [class.text-ok]="hintTone() === 'positive'"
+        [class.text-wrong]="hintTone() === 'negative'"
+        >{{ hint() }}</span
+      >
     }
   `,
   host: {
-    class: 'block rounded-lg border border-border bg-surface p-4 shadow-1',
+    class: 'block rounded-lg border border-border bg-surface p-4',
   },
 })
 export class StatCard {
@@ -29,4 +37,6 @@ export class StatCard {
   readonly unit = input<string>();
   readonly hint = input<string>();
   readonly emphasis = input(false);
+  /** Colors the hint. The hint text itself must carry the meaning; color only reinforces it. */
+  readonly hintTone = input<StatTone>('neutral');
 }

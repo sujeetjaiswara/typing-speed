@@ -13,7 +13,7 @@ import { Component, input } from '@angular/core';
         <span [id]="rowId() + '-desc'" class="mt-0.5 block text-sm text-fg-muted">{{ description() }}</span>
       }
     </div>
-    <div class="shrink-0">
+    <div class="max-w-full">
       <ng-content />
     </div>
   `,
